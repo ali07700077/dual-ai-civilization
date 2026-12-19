@@ -38,3 +38,25 @@ OLLAMA_URL=http://127.0.0.1:11434 OLLAMA_MODEL=llama3.2 python run.py
 - لا توجد مدفوعات فعلية؛ DUC وحدة افتراضية.
 - نشر المواقع الخارجية، الإنفاق، أو أي تكامل حساس يتطلب موافقة بشرية.
 - هذا المشروع في مرحلة تأسيسية؛ لا تعتبره خدمة إنتاجية جاهزة للبيانات الحساسة.
+
+
+## Task-Driven Autonomous City Engine
+The live Supabase project now contains the task-driven city schema and runtime:
+- Demand tasks are generated from measured city gaps (research gap and governance health check).
+- Agent spawning is allowed only when a task has repeated attempts or a parent agent has measured workload pressure. Limits: 30 agents total and 2 children per parent; spawn events are recorded and tied to the triggering task.
+- Agent spatial state is stored in `agents` and append-only `agent_positions`.
+- City assets and institutions move through blueprint → foundation → structure → active only after a completed task.
+- Mesh channels, meeting minutes, agent messages, and movement histories are separate entities.
+- The virtual DUC economy has accounts, double-sided transfers, a total supply ceiling, a monthly issuance ceiling, and a kill-switch check.
+- Tech radar fetches read-only HTTPS GET data from an allowlisted set of configured sources. Findings are untrusted candidates and require human approval; they cannot directly mutate budgets or create institutions.
+
+### Runtime endpoints
+- `world-pulse` GET: public read-only Master Hub telemetry.
+- `agent-worker` POST: authenticated admin operations and scheduled worker cycles.
+- Admin operations require a Supabase user with `app_metadata.role` set to `owner` or `admin`.
+- Scheduled worker uses a secret hash stored in the database/Vault; never commit or expose that token.
+
+### Operational limits
+- Worker claims at most 3 tasks per request (scheduler currently requests 2).
+- Task outputs are saved to review. The current worker uses deterministic work packages unless an OpenAI key is configured; external execution and deployment remain disabled.
+- DUC balances are simulated only. No real money or tradable asset exists.
