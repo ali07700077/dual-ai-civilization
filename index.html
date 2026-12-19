@@ -91,7 +91,7 @@ async function load(){
   $("sInstitutions").textContent=d.counts.institutions;$("sAssets").textContent=d.counts.assets;$("sSpawns").textContent=d.counts.spawn_events;
   $("sLedger").textContent=d.counts.ledger_entries;$("sBudget").textContent=(hub.tasks||[]).reduce((a,t)=>a+Number(t.budget||0),0).toFixed(2)+" DUC";
   $("freezeState").textContent=d.world.is_frozen?"المدينة مجمدة":"المدينة تعمل";$("freezeState").className="tag "+(d.world.is_frozen?"bad":"good");
-  $("tasksList").innerHTML=(hub.tasks||[]).map(t=>item(t.title,(t.description||"")+" · المجال: "+t.task_domain+" · المحاولات: "+t.attempts,"P"+t.priority+" / "+t.status)).join("")||item("لا توجد مهام","سيُنشئ المحرك مهاماً عند رصد فجوة.");
+  $("tasksList").innerHTML=(hub.tasks||[]).map(t=>'<div class="item"><div class="item-head"><b>'+esc(t.title)+'</b><span class="tag">P'+t.priority+' / '+esc(t.status)+'</span></div><div class="muted">'+esc(t.description||"")+' · المجال: '+esc(t.task_domain)+' · المحاولات: '+t.attempts+'</div>'+(session&&t.status==="review"&&!t.requires_human_approval?'<button class="btn good" data-approve="'+t.id+'">اعتماد النتيجة</button>':(session&&t.status==="review"?'<button class="btn good" data-approve="'+t.id+'">اعتماد بعد المراجعة</button>':''))+(session&&t.status==="completed"&&["building","store","infrastructure"].includes(t.task_domain)?'<button class="btn" data-asset="'+t.id+'">إنشاء أصل من المهمة</button>':'')+(session&&t.status==="completed"&&["institution","governance"].includes(t.task_domain)?'<button class="btn" data-institution="'+t.id+'">إنشاء مؤسسة من المهمة</button>':'')+'</div>').join("")||item("لا توجد مهام","سيُنشئ المحرك مهاماً عند رصد فجوة.");
   $("agentsList").innerHTML=(hub.agents||[]).map(a=>item(a.display_name,a.specialty+" · v"+a.version+" · ("+a.x+","+a.y+") · "+a.movement_state+" · "+a.heartbeat_status,a.rank+" / "+a.status)).join("");
   const map=$("agentMap");map.innerHTML=(hub.agents||[]).map(a=>'<span class="pin" style="left:'+Math.max(5,Math.min(95,50+Number(a.x)*5))+'%;top:'+Math.max(12,Math.min(90,50+Number(a.y)*5))+'%">'+esc(a.slug)+'</span>').join("");
   $("assetsList").innerHTML=(hub.assets||[]).map(a=>item(a.name,a.asset_type+" · "+a.district+" · ("+a.x+","+a.y+")","المرحلة: "+a.lifecycle_stage)).join("")||item("لا توجد أصول مبنية","لا تُنشأ المباني إلا من مهام بناء معتمدة.");
@@ -111,6 +111,14 @@ async function action(body){
  const r=await fetch(URL+"/functions/v1/agent-worker",{method:"POST",headers:{apikey:KEY,Authorization:"Bearer "+session.access_token,"Content-Type":"application/json"},body:JSON.stringify(body)});
  const d=await r.json();if(!r.ok||d.error)throw Error(d.error||"HTTP "+r.status);return d;
 }
+$("tasksList").addEventListener("click",async e=>{
+ const approve=e.target.dataset.approve,asset=e.target.dataset.asset,institution=e.target.dataset.institution;
+ try{
+  if(approve){await action({action:"approve_task",task_id:approve});toast("تم اعتماد المهمة وترقية نسخة الوكيل المرتبط بها.");load()}
+  if(asset){const name=prompt("اسم الأصل الجديد:");if(!name)return;const x=await action({action:"create_asset",task_id:asset,name,asset_type:"building"});toast("تم إنشاء مخطط أصل: "+x.asset.name);load()}
+  if(institution){const name=prompt("اسم المؤسسة الجديدة:");if(!name)return;const x=await action({action:"create_institution",task_id:institution,name});toast("تم إنشاء مخطط المؤسسة: "+x.institution.name);load()}
+ }catch(err){toast(err.message)}
+});
 $("refresh").onclick=load;
 $("run").onclick=async()=>{try{const x=await action({action:"run",limit:2});toast("اكتملت الدورة: "+(x.processed?.length||0)+" مهمة · وضع الرادار "+(x.radar?.findings??0)+" نتيجة");load()}catch(e){toast(e.message)}};
 $("freeze").onclick=async()=>{if(!confirm("تأكيد تجميد المدينة فوراً؟"))return;try{await action({action:"freeze",reason:"master_hub_kill_switch"});toast("تم تفعيل التجميد");load()}catch(e){toast(e.message)}};
