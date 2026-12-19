@@ -176,6 +176,54 @@ Deno.serve(async (req: Request) => {
     return reply({ ok: true, approved_task_id: taskId, agent_version_promoted: Boolean(task.assigned_agent_id) });
   }
 
+  if (body.action === "advance_asset" || body.action === "advance_institution") {
+    if (actor === "supabase-cron" || !["owner", "admin"].includes(userRole)) return reply({ error: "owner_or_admin_required" }, 403);
+    const rpc = body.action === "advance_asset" ? "advance_city_asset" : "advance_institution_stage";
+    const args = body.action === "advance_asset"
+      ? { p_asset_id: String(body.entity_id ?? ""), p_next_stage: String(body.next_stage ?? "") }
+      : { p_institution_id: String(body.entity_id ?? ""), p_next_stage: String(body.next_stage ?? "") };
+    const { data, error } = await admin.rpc(rpc, args);
+    if (error) return reply({ error: "lifecycle_transition_failed", detail: error.message }, 409);
+    return reply({ ok: true, transition: data });
+  }
+
+  if (body.action === "ledger_transfer") {
+    if (actor === "supabase-cron" || !["owner", "admin"].includes(userRole)) return reply({ error: "owner_or_admin_required" }, 403);
+    const debitCode = String(body.debit_account ?? "");
+    const creditCode = String(body.credit_account ?? "");
+    const amount = Number(body.amount);
+    const { data: accounts, error: accountsError } = await admin.from("economic_accounts").select("id,account_code").in("account_code", [debitCode, creditCode]);
+    if (accountsError || !accounts || accounts.length !== 2) return reply({ error: "economic_account_not_found" }, 404);
+    const debit = accounts.find((a: any) => a.account_code === debitCode);
+    const credit = accounts.find((a: any) => a.account_code === creditCode);
+    if (!debit || !credit) return reply({ error: "economic_account_not_found" }, 404);
+    const { data, error } = await admin.rpc("city_post_ledger", {
+      p_debit_account: debit.id, p_credit_account: credit.id, p_amount: amount,
+      p_entry_type: String(body.entry_type ?? "adjustment"),
+      p_description: String(body.description ?? "Admin ledger transfer").slice(0, 2000),
+      p_task_id: body.task_id || null
+    });
+    if (error) return reply({ error: "ledger_transfer_rejected", detail: error.message }, 409);
+    return reply({ ok: true, ledger: data });
+  }
+
+  if (body.action === "create_institution") {
+    if (actor === "supabase-cron" || !["owner", "admin"].includes(userRole)) return reply({ error: "owner_or_admin_required" }, 403);
+    const taskId = String(body.task_id ?? "");
+    const { data: task } = await admin.from("civilization_tasks").select("id,status,assigned_agent_id,title,task_domain").eq("id", taskId).maybeSingle();
+    if (!task || task.status !== "completed" || String(task.task_domain) !== "institution") return reply({ error: "requires_approved_institution_task" }, 409);
+    const name = String(body.name ?? task.title).trim().slice(0, 180);
+    const slug = "institution-" + crypto.randomUUID().slice(0, 8);
+    const { data: institution, error: institutionError } = await admin.from("institutions").insert({
+      slug, name, domain: String(body.domain ?? task.task_domain).slice(0, 80),
+      charter: String(body.charter ?? task.description ?? "Charter pending review").slice(0, 3000),
+      director_agent_id: task.assigned_agent_id, lifecycle_stage: "blueprint",
+      founded_for_task_id: task.id
+    }).select("id,slug,name,domain,lifecycle_stage").single();
+    if (institutionError) return reply({ error: "institution_create_failed", detail: institutionError.message }, 500);
+    return reply({ ok: true, institution });
+  }
+
   if (body.action === "create_asset") {
     if (actor === "supabase-cron" || !["owner", "admin"].includes(userRole)) return reply({ error: "owner_or_admin_required" }, 403);
     const taskId = String(body.task_id ?? "");
@@ -230,6 +278,11 @@ Deno.serve(async (req: Request) => {
     if (findError) return reply({ error: "task_queue_read_failed", detail: findError.message }, 500);
     const task = candidates?.[0];
     if (!task) break;
+    if (Number(task.attempts ?? 0) >= Number(task.max_attempts ?? 3)) {
+      await admin.from("civilization_tasks").update({ status: "failed", blocked_reason: "max_attempts_exhausted", updated_at: new Date().toISOString() }).eq("id", task.id).eq("status", "open");
+      processed.push({ task_id: task.id, status: "failed", reason: "max_attempts_exhausted" });
+      continue;
+    }
 
     const { data: claimed, error: claimError } = await admin
       .from("civilization_tasks")
@@ -316,6 +369,7 @@ Deno.serve(async (req: Request) => {
     processed.push({ task_id: claimed.id, agent: agent.slug, status: finalStatus, execution_mode: work.mode, spawned_for_task: agent.slug.includes("-sub-") });
   }
 
+  await admin.from("world_state").update({ cycle: Number(world.cycle ?? 0) + 1, last_cycle_at: new Date().toISOString(), updated_at: new Date().toISOString() }).eq("id", 1);
   await admin.from("agents").update({ heartbeat_status: "offline" }).lt("last_seen_at", new Date(Date.now() - 15 * 60 * 1000).toISOString()).neq("heartbeat_status", "offline");
   await admin.from("runtime_heartbeats").insert({
     service: "agent-worker", status: "ok",
