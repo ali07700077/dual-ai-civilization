@@ -14,3 +14,15 @@
 
 ## الاقتصاد
 DUC دفتر افتراضي داخلي. أي مدفوعات حقيقية ستستخدم مزود دفع مرخصاً وسجلاً مستقلاً ولا تخلط مع أرصدة DUC.
+
+
+## Task-driven growth rules
+1. A city demand signal must be evidenced by a queue gap, research gap, repeated task attempts, or measured agent workload.
+2. A child agent is tied to one triggering task, has a parent, starts with low reputation, and is subject to hard population and per-parent caps.
+3. No worker recursively spawns children. Each task/parent pair can create at most one recorded spawn event.
+4. Buildings and institutions are separate entities; stage transitions are sequential and require a completed task.
+5. External research is read-only, HTTPS-only, host allowlisted, payload-limited, deduplicated, and marked as untrusted. Human review is mandatory.
+6. The economic ledger is simulated. Transfers require two accounts, matching currencies, sufficient balance/credit limit, and the city must not be frozen. Issuance has global and monthly caps.
+
+## Master Hub
+The public `world-pulse` endpoint exposes non-sensitive aggregate and entity summaries for agents, tasks, institutions, assets, mesh channels, ledger, research findings, spawns, messages, and positions. Mutations are routed through the authenticated `agent-worker` function.
