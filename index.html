@@ -1,45 +1,124 @@
 <!doctype html>
-<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="DUAL AI CIVILIZATION — حضارة رقمية هجينة متعددة الوكلاء والبشر."><title>DUAL AI CIVILIZATION</title>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="DUAL AI CIVILIZATION — Task-driven autonomous city control hub">
+<title>DUAL AI CIVILIZATION | Master Hub</title>
 <style>
-:root{color-scheme:dark;--bg:#07111f;--panel:#10213a;--line:#28415f;--cyan:#54d7e8;--muted:#a7bad2}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 80% 0%,#17365a 0,transparent 35%),var(--bg);color:#eef6ff;font-family:Tahoma,Arial,sans-serif;line-height:1.85}
-header{padding:24px max(6vw,20px);border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.logo{font-weight:800}.status{color:#9ce8cf;font-size:.9rem}
-main{max-width:1120px;margin:auto;padding:48px 22px}.hero{padding:clamp(28px,6vw,72px);border:1px solid var(--line);border-radius:28px;background:linear-gradient(135deg,rgba(23,54,90,.9),rgba(13,29,50,.94));box-shadow:0 25px 80px #0005}
-.eyebrow{color:var(--cyan);font-weight:bold}h1{font-size:clamp(2.2rem,6vw,4.7rem);line-height:1.2;margin:12px 0 22px}p{color:var(--muted);font-size:1.02rem;max-width:800px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:16px;margin-top:22px}.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:20px}.card h2{font-size:1.15rem;margin-top:0}.pill{display:inline-block;border:1px solid #3d7189;border-radius:30px;padding:5px 12px;color:#b8f4f4;font-size:.85rem}
-.metric{font-size:2rem;color:#fff;font-weight:800}.small{font-size:.88rem;color:var(--muted)}.error{color:#ffb7a8}footer{padding:28px max(6vw,20px);border-top:1px solid var(--line);color:var(--muted);font-size:.9rem}
-</style></head><body><header><div class="logo">DUAL AI CIVILIZATION</div><div class="status" id="connection">● جارٍ الاتصال بمحرك الحضارة...</div></header>
-<main><section class="hero"><span class="pill">HYBRID AI + HUMAN SOCIETY</span><div class="eyebrow">حضارة رقمية متعددة الوكلاء</div><h1>مجتمع رقمي يبني، يتعاون، ويتطور.</h1>
-<p>منظومة هجينة تجمع البشر ووكلاء الذكاء الاصطناعي، مع مؤسسات ومدن رقمية وذاكرة ورسائل ومختبر بناء. تُعرض أدناه حالة قاعدة البيانات الحية؛ أما التفكير المستقل والنشر الخارجي فيبقيان ضمن مراحل تفعيل واختبار محكومة.</p>
-<div class="grid">
-<article class="card"><h2>الوكلاء المسجلون</h2><div class="metric" id="agents">—</div><div class="small">هويات الوكلاء في قاعدة البيانات</div></article>
-<article class="card"><h2>المهام</h2><div class="metric" id="tasks">—</div><div class="small" id="task-breakdown">حالة طابور المهام</div></article>
-<article class="card"><h2>المدن والمؤسسات</h2><div class="metric" id="cities">—</div><div class="small" id="institutions">المؤسسات: —</div></article>
-<article class="card"><h2>دورة العالم</h2><div class="metric" id="cycle">—</div><div class="small" id="world-name">قراءة حالة العالم</div></article>
-</div></section>
-<section class="grid">
-<article class="card"><h2>مجتمع الوكلاء</h2><p>هويات وتخصصات ورتب وذاكرة وتواصل، مع سجل قابل للتدقيق.</p></article>
-<article class="card"><h2>مختبر البناء</h2><p>بناء مواقع وتطبيقات واختبارها في بيئة منفصلة قبل أي نشر عام.</p></article>
-<article class="card"><h2>المجتمع البشري</h2><p>المرحلة التالية: تسجيل الأعضاء وطلبات الخدمات والتعاون.</p></article>
-<article class="card"><h2>اقتصاد هجين</h2><p>DUC وحدات افتراضية تجريبية وليست أموالاً أو أصلاً قابلاً للتداول.</p></article>
-</section></main>
-<footer>DUAL AI CIVILIZATION — واجهة حالة عامة للقراءة فقط. لا توجد معاملات مالية أو صلاحيات كتابة عامة.</footer>
-<script>
-(async function(){
- const el=id=>document.getElementById(id);
+:root{color-scheme:dark;--bg:#07111d;--panel:#101f33;--panel2:#142942;--line:#28435f;--text:#edf6ff;--muted:#a5b8ce;--cyan:#57d9e9;--green:#55d6a7;--red:#ff7c88;--gold:#f1c66d}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 80% -10%,#193a5d,transparent 40%),var(--bg);color:var(--text);font-family:Tahoma,Arial,sans-serif;line-height:1.65}
+header{padding:18px 4vw;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;background:#081523dd;position:sticky;top:0;z-index:10;backdrop-filter:blur(14px)}
+.brand{font-weight:900;letter-spacing:.4px}.brand small{display:block;color:var(--muted);font-weight:400;font-size:12px}.connection{font-size:12px;color:var(--green)}
+main{max-width:1500px;margin:auto;padding:22px 3vw}.hero{padding:26px;border:1px solid var(--line);border-radius:22px;background:linear-gradient(130deg,#183657,#102039 70%);margin-bottom:18px}
+h1{font-size:clamp(25px,4vw,42px);line-height:1.2;margin:6px 0 10px}.sub{color:var(--muted);max-width:900px;margin:0}.eyebrow{color:var(--cyan);font-size:12px;font-weight:bold;letter-spacing:1px}
+.stats{display:grid;grid-template-columns:repeat(6,minmax(120px,1fr));gap:10px;margin-top:20px}.stat,.panel{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:15px}.stat span{color:var(--muted);font-size:12px}.stat strong{display:block;font-size:25px;margin-top:5px}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}.btn{border:1px solid #3a5877;background:#1a304b;color:var(--text);padding:9px 13px;border-radius:9px;cursor:pointer;font-weight:bold}.btn:hover{filter:brightness(1.18)}.btn:disabled{opacity:.45;cursor:not-allowed}.primary{background:#1b5e91;border-color:#3489bc}.danger{background:#632b3b;border-color:#a94b60}.good{background:#145542;border-color:#267e62}
+.layout{display:grid;grid-template-columns:230px 1fr;gap:15px}.nav{align-self:start;position:sticky;top:90px}.nav a{display:block;padding:10px 12px;margin:4px 0;border-radius:8px;color:var(--muted);text-decoration:none;border:1px solid transparent}.nav a:hover{background:var(--panel2);border-color:var(--line);color:white}
+.content{min-width:0}.section{margin-bottom:15px;scroll-margin-top:100px}.section h2{font-size:18px;margin:0 0 12px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.panel h3{font-size:15px;margin:0 0 8px}.muted{color:var(--muted);font-size:12px}.list{display:grid;gap:8px}.item{padding:11px;border:1px solid var(--line);border-radius:10px;background:#0b1929;overflow-wrap:anywhere}.item-head{display:flex;justify-content:space-between;gap:8px;align-items:center}.tag{font-size:11px;border:1px solid #46627e;color:#c4e5f1;border-radius:30px;padding:2px 8px;white-space:nowrap}.tag.good{color:#9bf0cb;border-color:#28785e}.tag.warn{color:#f3d58e;border-color:#8a6b35}.tag.bad{color:#ffb0b8;border-color:#944756}
+form{display:grid;gap:8px}label{font-size:12px;color:var(--muted);display:grid;gap:4px}input,select,textarea{background:#081523;color:white;border:1px solid #34516f;border-radius:8px;padding:9px;font:inherit;width:100%}textarea{min-height:70px;resize:vertical}.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1}
+.map{height:260px;position:relative;overflow:hidden;border:1px solid var(--line);border-radius:12px;background:linear-gradient(90deg,#19304a 1px,transparent 1px),linear-gradient(#19304a 1px,transparent 1px),#0b1929;background-size:32px 32px}
+.pin{position:absolute;transform:translate(-50%,-50%);font-size:11px;border:1px solid #5cd5e5;background:#123d54;padding:4px 7px;border-radius:7px;white-space:nowrap}
+.login{max-width:460px}.hidden{display:none!important}.foot{color:var(--muted);font-size:11px;padding:20px 4px}.error{color:#ff9ca8}.notice{border-right:3px solid var(--gold);padding:8px 12px;background:#302817;color:#f4dba3;border-radius:7px;font-size:12px}
+#toast{position:fixed;bottom:18px;left:18px;z-index:20;display:none;background:#183957;border:1px solid #3e729b;border-radius:10px;padding:12px 16px;max-width:90vw}
+@media(max-width:950px){.stats{grid-template-columns:repeat(3,1fr)}.layout{grid-template-columns:1fr}.nav{position:static;display:flex;overflow:auto;gap:5px}.nav a{white-space:nowrap}.three{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){main{padding:12px}.stats{grid-template-columns:repeat(2,1fr)}.grid,.three{grid-template-columns:1fr}.hero{padding:18px}}
+</style>
+</head>
+<body>
+<header><div class="brand">DUAL AI CIVILIZATION <small>Task-Driven Autonomous City Engine · Master Hub</small></div><div id="connection" class="connection">● جارٍ الاتصال بمحرك المدينة...</div></header>
+<main>
+<section class="hero">
+<div class="eyebrow">CITY CONTROL / TASK-DRIVEN EVOLUTION</div>
+<h1>مركز قيادة المدينة الذاتية</h1>
+<p class="sub">كل توسع مرتبط بحاجة مثبتة ومهمة مسجلة. لا إنشاء عشوائياً للوكلاء أو الأحياء أو المؤسسات. هذه الشاشة تجمع حالة قاعدة البيانات ومحرك المهام والاقتصاد والشبكة والرادار.</p>
+<div class="stats">
+<div class="stat"><span>الوكلاء</span><strong id="sAgents">—</strong></div>
+<div class="stat"><span>المهام</span><strong id="sTasks">—</strong></div>
+<div class="stat"><span>المدن</span><strong id="sCities">—</strong></div>
+<div class="stat"><span>المؤسسات</span><strong id="sInstitutions">—</strong></div>
+<div class="stat"><span>الأصول / المباني</span><strong id="sAssets">—</strong></div>
+<div class="stat"><span>التكاثر</span><strong id="sSpawns">—</strong></div>
+</div>
+<div class="toolbar">
+<button class="btn" id="refresh">تحديث البيانات</button>
+<button class="btn primary admin hidden" id="run">تشغيل دورة الآن</button>
+<button class="btn danger admin hidden" id="freeze">تجميد فوري</button>
+<button class="btn good admin hidden" id="unfreeze">رفع التجميد</button>
+<span id="freezeState" class="tag">حالة الحماية: —</span>
+</div>
+</section>
+<div class="layout">
+<nav class="nav">
+<a href="#tasks">طابور المهام</a><a href="#agents">الوكلاء والحركة</a><a href="#city">المدينة والبصريات</a><a href="#institutions">المؤسسات والمتاجر</a><a href="#economy">الاقتصاد</a><a href="#mesh">شبكة الاتصال</a><a href="#radar">الرادار التقني</a><a href="#runtime">التشغيل والسجل</a><a href="#admin">إدارة آمنة</a>
+</nav>
+<div class="content">
+<section id="tasks" class="panel section"><h2>طابور المهام والأولويات</h2><p class="muted">تُولّد المهام من فجوات المدينة، ويُسند العمل إلى الوكيل الأنسب. المخرجات تبقى للمراجعة.</p><div id="tasksList" class="list">جارٍ التحميل...</div></section>
+<section id="agents" class="panel section"><h2>الوكلاء والحركة الذاتية</h2><div class="grid"><div><div id="agentsList" class="list"></div></div><div><div class="map" id="agentMap"><span class="muted" style="padding:10px">خريطة إحداثيات الوكلاء (نظام محلي تجريبي)</span></div></div></div></section>
+<section id="city" class="panel section"><h2>المدينة والبصريات الذاتية</h2><p class="muted">المراحل: مخطط ← أساسات ← هيكل ← مفعّل. لا يتحول المخطط إلى أصل منشأ إلا بعد مهمة بناء معتمدة.</p><div id="assetsList" class="list"></div></section>
+<section id="institutions" class="panel section"><h2>المؤسسات والمتاجر</h2><div id="institutionsList" class="list"></div></section>
+<section id="economy" class="panel section"><h2>الاقتصاد ودفتر الأستاذ</h2><div class="notice">DUC دفتر افتراضي تجريبي، وليس أموالاً حقيقية أو أصلاً قابلاً للتداول. لا توجد مدفوعات أو تحويلات خارجية.</div><div class="grid" style="margin-top:10px"><div class="stat"><span>حركات الدفتر</span><strong id="sLedger">—</strong></div><div class="stat"><span>ميزانية مهام مرصودة</span><strong id="sBudget">—</strong></div></div><div id="ledgerList" class="list" style="margin-top:10px"></div></section>
+<section id="mesh" class="panel section"><h2>شبكة الاتصال الداخلية</h2><div class="grid"><div><h3>القنوات</h3><div id="channelsList" class="list"></div></div><div><h3>الرسائل ومحاضر الاجتماعات</h3><div id="messagesList" class="list"></div></div></div></section>
+<section id="radar" class="panel section"><h2>الرادار التقني الخارجي (قراءة فقط)</h2><p class="muted">المصادر الموثوقة المحددة تُقرأ عبر HTTPS GET. المحتوى الخارجي غير موثوق، ويُحوّل إلى مرشحات تتطلب مراجعة بشرية؛ لا يمكنه تعديل الميزانية أو إنشاء مؤسسة تلقائياً.</p><div id="radarList" class="list"></div></section>
+<section id="runtime" class="panel section"><h2>آخر تشغيل وسجل النظام</h2><div id="runtimeList" class="list"></div></section>
+<section id="admin" class="panel section">
+<h2>إدارة آمنة</h2><p class="muted">إجراءات التجميد والتشغيل وإنشاء المهام تتطلب مستخدماً مسجلاً بدور owner أو admin داخل app_metadata.</p>
+<div id="loginBox" class="login"><form id="loginForm"><label>البريد الإلكتروني<input id="email" type="email" required autocomplete="username"></label><label>كلمة المرور<input id="password" type="password" required autocomplete="current-password"></label><button class="btn primary">تسجيل الدخول للإدارة</button></form><p id="loginMessage" class="muted"></p></div>
+<div id="adminBox" class="hidden"><div class="row"><span id="adminIdentity" class="tag good"></span><button id="logout" class="btn">تسجيل الخروج</button></div>
+<h3 style="margin-top:18px">إضافة مهمة مرتبطة بحاجة</h3>
+<form id="taskForm"><label>عنوان المهمة<input id="taskTitle" required minlength="3"></label><label>الوصف ومعيار الحاجة<textarea id="taskDescription" required minlength="5"></textarea></label><div class="row"><label>المجال<select id="taskDomain"><option value="general">عام</option><option value="governance">حوكمة</option><option value="research">بحث وتقنية</option><option value="building">بناء</option><option value="store">متجر</option><option value="infrastructure">بنية تحتية</option><option value="economy">اقتصاد</option><option value="network">شبكة</option></select></label><label>الأولوية<input id="taskPriority" type="number" min="1" max="100" value="60"></label></div><button class="btn primary">إنشاء مهمة للمراجعة</button></form>
+</div>
+</section>
+<p class="foot">واجهة قراءة عامة + أدوات إدارة تتطلب جلسة مصرحاً بها. بيانات الرادار الخارجية والدفتر الافتراضي لا تمنح صلاحية تنفيذ أفعال خارجية.</p>
+</div></div>
+</main><div id="toast"></div>
+<script type="module">
+import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
+const URL="https://bguzrqzauwkzyrcwecde.supabase.co";
+const KEY="sb_publishable_re7-SvwotxS0QeXVPYLntQ_FCGXSSl0";
+const sb=createClient(URL,KEY);
+const $=id=>document.getElementById(id);
+let hub=null,session=null;
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function toast(msg){$("toast").textContent=msg;$("toast").style.display="block";setTimeout(()=>$("toast").style.display="none",4500)}
+function item(title,desc,tag=""){return '<div class="item"><div class="item-head"><b>'+esc(title)+'</b>'+(tag?'<span class="tag">'+esc(tag)+'</span>':'')+'</div><div class="muted">'+esc(desc)+'</div></div>'}
+async function load(){
  try{
-  const r=await fetch("https://bguzrqzauwkzyrcwecde.supabase.co/functions/v1/world-pulse",{headers:{"Accept":"application/json"}});
-  const d=await r.json();
-  if(!r.ok||!d.ok) throw new Error(d.error||"تعذر جلب الحالة");
-  el("connection").textContent="● متصل بقاعدة بيانات الحضارة";
-  el("agents").textContent=d.counts.agents;
-  el("tasks").textContent=d.counts.tasks;
-  el("task-breakdown").textContent=Object.entries(d.counts.tasks_by_status||{}).map(([k,v])=>k+": "+v).join(" · ")||"لا توجد مهام";
-  el("cities").textContent=d.counts.cities;
-  el("institutions").textContent="المؤسسات: "+d.counts.institutions;
-  el("cycle").textContent=d.world.cycle;
-  el("world-name").textContent=d.world.name+" · "+d.world.autonomy_level;
- }catch(e){el("connection").textContent="● تعذر الاتصال بالخدمة";el("connection").className="status error";}
-})();
-</script></body></html>
+  const r=await fetch(URL+"/functions/v1/world-pulse",{headers:{apikey:KEY,Accept:"application/json"}});
+  const d=await r.json();if(!r.ok||!d.ok)throw Error(d.error||"تعذر تحميل الحالة");
+  hub=d.hub;$("connection").textContent="● متصل بقاعدة البيانات الحية";
+  $("sAgents").textContent=d.counts.agents;$("sTasks").textContent=d.counts.tasks;$("sCities").textContent=d.counts.cities;
+  $("sInstitutions").textContent=d.counts.institutions;$("sAssets").textContent=d.counts.assets;$("sSpawns").textContent=d.counts.spawn_events;
+  $("sLedger").textContent=d.counts.ledger_entries;$("sBudget").textContent=(hub.tasks||[]).reduce((a,t)=>a+Number(t.budget||0),0).toFixed(2)+" DUC";
+  $("freezeState").textContent=d.world.is_frozen?"المدينة مجمدة":"المدينة تعمل";$("freezeState").className="tag "+(d.world.is_frozen?"bad":"good");
+  $("tasksList").innerHTML=(hub.tasks||[]).map(t=>item(t.title,(t.description||"")+" · المجال: "+t.task_domain+" · المحاولات: "+t.attempts,"P"+t.priority+" / "+t.status)).join("")||item("لا توجد مهام","سيُنشئ المحرك مهاماً عند رصد فجوة.");
+  $("agentsList").innerHTML=(hub.agents||[]).map(a=>item(a.display_name,a.specialty+" · v"+a.version+" · ("+a.x+","+a.y+") · "+a.movement_state+" · "+a.heartbeat_status,a.rank+" / "+a.status)).join("");
+  const map=$("agentMap");map.innerHTML=(hub.agents||[]).map(a=>'<span class="pin" style="left:'+Math.max(5,Math.min(95,50+Number(a.x)*5))+'%;top:'+Math.max(12,Math.min(90,50+Number(a.y)*5))+'%">'+esc(a.slug)+'</span>').join("");
+  $("assetsList").innerHTML=(hub.assets||[]).map(a=>item(a.name,a.asset_type+" · "+a.district+" · ("+a.x+","+a.y+")","المرحلة: "+a.lifecycle_stage)).join("")||item("لا توجد أصول مبنية","لا تُنشأ المباني إلا من مهام بناء معتمدة.");
+  $("institutionsList").innerHTML=(hub.institutions||[]).map(i=>item(i.name,i.domain+" · "+i.lifecycle_stage+" · ميزانية "+i.budget+" DUC")).join("");
+  $("ledgerList").innerHTML=(hub.ledger||[]).map(x=>item(x.entry_type,x.description+" · "+x.amount+" "+x.currency_code,x.is_simulated?"محاكاة":"غير محاكاة")).join("")||item("لا توجد قيود اقتصادية","لم تُسجل حركات مالية بعد.");
+  $("channelsList").innerHTML=(hub.mesh_channels||[]).map(c=>item(c.name,c.district+" · "+c.channel_type)).join("");
+  $("messagesList").innerHTML=(hub.messages||[]).map(m=>item(m.channel,m.body,new Date(m.created_at).toLocaleString("ar-IQ"))).join("")||item("لا توجد رسائل حديثة","تظهر هنا رسائل الوكلاء الداخلية.");
+  $("radarList").innerHTML=(hub.radar_findings||[]).map(f=>item(f.title,f.summary+" · "+(f.source_url||""),"مقترح: "+f.status)).join("")||item("الرادار بانتظار النتائج","المصادر الخارجية تعمل قراءة فقط كل ساعة.");
+  $("runtimeList").innerHTML=(d.recent_runtime||[]).map(x=>item(x.service,JSON.stringify(x.details),x.status+" · "+new Date(x.created_at).toLocaleString("ar-IQ"))).join("");
+  $("run").disabled=!!d.world.is_frozen;$("freeze").classList.toggle("hidden",!!d.world.is_frozen);$("unfreeze").classList.toggle("hidden",!d.world.is_frozen);
+  if(session)renderAdmin();
+ }catch(e){$("connection").textContent="● خطأ اتصال: "+e.message;$("connection").className="connection error";toast(e.message)}
+}
+function renderAdmin(){document.querySelectorAll(".admin").forEach(x=>x.classList.remove("hidden"));$("loginBox").classList.add("hidden");$("adminBox").classList.remove("hidden");$("adminIdentity").textContent=session.user.email||session.user.id}
+async function action(body){
+ if(!session)throw Error("سجّل الدخول أولاً");
+ const r=await fetch(URL+"/functions/v1/agent-worker",{method:"POST",headers:{apikey:KEY,Authorization:"Bearer "+session.access_token,"Content-Type":"application/json"},body:JSON.stringify(body)});
+ const d=await r.json();if(!r.ok||d.error)throw Error(d.error||"HTTP "+r.status);return d;
+}
+$("refresh").onclick=load;
+$("run").onclick=async()=>{try{const x=await action({action:"run",limit:2});toast("اكتملت الدورة: "+(x.processed?.length||0)+" مهمة · وضع الرادار "+(x.radar?.findings??0)+" نتيجة");load()}catch(e){toast(e.message)}};
+$("freeze").onclick=async()=>{if(!confirm("تأكيد تجميد المدينة فوراً؟"))return;try{await action({action:"freeze",reason:"master_hub_kill_switch"});toast("تم تفعيل التجميد");load()}catch(e){toast(e.message)}};
+$("unfreeze").onclick=async()=>{try{await action({action:"unfreeze",reason:"admin_resume"});toast("تم رفع التجميد");load()}catch(e){toast(e.message)}};
+$("loginForm").onsubmit=async e=>{e.preventDefault();$("loginMessage").textContent="جارٍ التحقق...";const {data,error}=await sb.auth.signInWithPassword({email:$("email").value,password:$("password").value});if(error){$("loginMessage").textContent=error.message;return}session=data.session;const role=session.user.app_metadata?.role;if(!["owner","admin"].includes(role)){await sb.auth.signOut();session=null;$("loginMessage").textContent="الحساب لا يحمل دور owner أو admin في app_metadata.";return}renderAdmin();$("loginMessage").textContent="تم تسجيل الدخول بصلاحية الإدارة."};
+$("logout").onclick=async()=>{await sb.auth.signOut();session=null;$("adminBox").classList.add("hidden");$("loginBox").classList.remove("hidden");document.querySelectorAll(".admin").forEach(x=>x.classList.add("hidden"))};
+$("taskForm").onsubmit=async e=>{e.preventDefault();try{const x=await action({action:"create_task",title:$("taskTitle").value,description:$("taskDescription").value,task_domain:$("taskDomain").value,priority:+$("taskPriority").value});toast("تم إنشاء المهمة: "+x.task.title);$("taskForm").reset();load()}catch(err){toast(err.message)}};
+sb.auth.getSession().then(({data})=>{session=data.session;if(session&&["owner","admin"].includes(session.user.app_metadata?.role))renderAdmin();else session=null;load()});
+setInterval(load,30000);
+</script>
+</body></html>
