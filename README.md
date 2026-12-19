@@ -60,3 +60,7 @@ The live Supabase project now contains the task-driven city schema and runtime:
 - Worker claims at most 3 tasks per request (scheduler currently requests 2).
 - Task outputs are saved to review. The current worker uses deterministic work packages unless an OpenAI key is configured; external execution and deployment remain disabled.
 - DUC balances are simulated only. No real money or tradable asset exists.
+
+- Demand signals include zero active agents, measured overload (3+ open/running tasks per agent), and treasury liquidity below 100 DUC.
+- Temporary child agents are retired after 24 hours only when they have no open/running task.
+- Manual approvals promote the assigned agent version and reputation; build assets/institutions can only be created from approved tasks in their matching domain.
