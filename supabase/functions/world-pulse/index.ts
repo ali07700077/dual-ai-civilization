@@ -25,7 +25,7 @@ Deno.serve(async (req: Request) => {
   const admin = createClient(url, secret, { auth: { persistSession: false, autoRefreshToken: false } });
 
   if (req.method === "GET") {
-    const [worldResult, agentResult, taskResult, cityResult, institutionResult, hbResult, assetResult, positionResult, ledgerResult, meshResult, radarResult, spawnResult, hubAgents, hubTasks, hubInstitutions, hubAssets, hubChannels, hubLedger, hubFindings, hubSpawns, hubMessages, hubPositions] = await Promise.all([
+    const [worldResult, agentResult, taskResult, cityResult, institutionResult, hbResult, assetResult, positionResult, ledgerResult, meshResult, radarResult, spawnResult, hubAgents, hubTasks, hubInstitutions, hubAssets, hubChannels, hubLedger, hubFindings, hubSpawns, hubMessages, hubPositions, hubAccounts] = await Promise.all([
       admin.from("world_state").select("name,currency_code,access_mode,economy_mode,autonomy_level,cycle,updated_at,is_frozen,frozen_reason").eq("id", 1).single(),
       admin.from("agents").select("id", { count: "exact", head: true }),
       admin.from("civilization_tasks").select("id,status", { count: "exact" }),
@@ -39,7 +39,7 @@ Deno.serve(async (req: Request) => {
       admin.from("tech_radar_findings").select("id,status", { count: "exact" }),
       admin.from("spawn_events").select("id", { count: "exact", head: true }),
       admin.from("agents").select("id,slug,display_name,specialty,rank,status,generation,version,x,y,movement_state,heartbeat_status,reputation,parent_agent_id,temporary").order("created_at"),
-      admin.from("civilization_tasks").select("id,title,description,status,priority,task_domain,assigned_agent_id,attempts,requires_human_approval,created_at,updated_at").order("priority",{ascending:false}).limit(100),
+      admin.from("civilization_tasks").select("id,title,description,status,priority,task_domain,assigned_agent_id,attempts,budget,requires_human_approval,created_at,updated_at").order("priority",{ascending:false}).limit(100),
       admin.from("institutions").select("id,slug,name,domain,lifecycle_stage,x,y,budget,rent_due").order("created_at"),
       admin.from("city_assets").select("id,slug,name,asset_type,district,lifecycle_stage,x,y,technology_version,owner_agent_id,founded_for_task_id").order("created_at"),
       admin.from("mesh_channels").select("id,slug,name,district,channel_type").order("created_at"),
@@ -48,6 +48,7 @@ Deno.serve(async (req: Request) => {
       admin.from("spawn_events").select("id,parent_agent_id,child_agent_id,triggering_task_id,reason,spawn_kind,created_at").order("created_at",{ascending:false}).limit(30),
       admin.from("agent_messages").select("id,sender_agent_id,recipient_agent_id,channel,body,visibility,created_at").order("created_at",{ascending:false}).limit(50),
       admin.from("agent_positions").select("id,agent_id,x,y,movement_state,path,task_id,created_at").order("created_at",{ascending:false}).limit(100),
+      admin.from("economic_accounts").select("id,account_code,owner_type,currency_code,balance,credit_limit,frozen").order("account_code"),
     ]);
     if (worldResult.error) return reply({ error: "world_state_unavailable" }, 503);
     const tasks = taskResult.data ?? [];
@@ -83,7 +84,8 @@ Deno.serve(async (req: Request) => {
         radar_findings: hubFindings.data ?? [],
         spawn_events: hubSpawns.data ?? [],
         messages: hubMessages.data ?? [],
-        positions: hubPositions.data ?? []
+        positions: hubPositions.data ?? [],
+        economic_accounts: hubAccounts.data ?? []
       },
     });
   }
