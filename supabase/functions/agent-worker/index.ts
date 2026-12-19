@@ -262,6 +262,8 @@ Deno.serve(async (req: Request) => {
   if (worldError || !world) return reply({ error: "world_state_unavailable" }, 503);
   if (world.is_frozen) return reply({ ok: true, frozen: true, processed: [], message: "City is frozen; no tasks were claimed." });
   const radar = await pollTechRadar(admin);
+  const { data: retiredAgents, error: retirementError } = await admin.rpc("retire_idle_temporary_agents");
+  if (retirementError) return reply({ error: "temporary_agent_cleanup_failed", detail: retirementError.message }, 500);
   const { data: generatedTasks, error: demandError } = await admin.rpc("generate_city_demand_tasks");
   if (demandError) return reply({ error: "demand_generation_failed", detail: demandError.message }, 500);
   const limit = Math.max(1, Math.min(Number(body.limit ?? 2), 3));
@@ -373,7 +375,7 @@ Deno.serve(async (req: Request) => {
   await admin.from("agents").update({ heartbeat_status: "offline" }).lt("last_seen_at", new Date(Date.now() - 15 * 60 * 1000).toISOString()).neq("heartbeat_status", "offline");
   await admin.from("runtime_heartbeats").insert({
     service: "agent-worker", status: "ok",
-    details: { processed: processed.length, actor, demand_tasks_created: generatedTasks ?? 0, radar, cycle: world.cycle, mode: processed.some(x => x.execution_mode === "llm") ? "mixed_or_llm" : "deterministic" }
+    details: { processed: processed.length, actor, demand_tasks_created: generatedTasks ?? 0, temporary_agents_retired: retiredAgents ?? 0, radar, cycle: world.cycle, mode: processed.some(x => x.execution_mode === "llm") ? "mixed_or_llm" : "deterministic" }
   });
-  return reply({ ok: true, processed, radar, demand_tasks_created: generatedTasks ?? 0, remaining_note: "Outputs are saved for review; the worker does not publish externally, spend money, or modify account security." });
+  return reply({ ok: true, processed, radar, demand_tasks_created: generatedTasks ?? 0, temporary_agents_retired: retiredAgents ?? 0, remaining_note: "Outputs are saved for review; the worker does not publish externally, spend money, or modify account security." });
 });
