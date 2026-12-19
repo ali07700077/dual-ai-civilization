@@ -6,67 +6,72 @@ const cors = {
   "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
   "Content-Type": "application/json",
 };
+const reply = (body: unknown, status = 200) =>
+  new Response(JSON.stringify(body), { status, headers: cors });
 
 Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
-  if (!["GET", "POST"].includes(req.method)) {
-    return new Response(JSON.stringify({ error: "method_not_allowed" }), { status: 405, headers: cors });
-  }
+  if (!["GET", "POST"].includes(req.method)) return reply({ error: "method_not_allowed" }, 405);
 
   const url = Deno.env.get("SUPABASE_URL");
   const secretKeysRaw = Deno.env.get("SUPABASE_SECRET_KEYS");
-  if (!url || !secretKeysRaw) {
-    return new Response(JSON.stringify({ error: "backend_environment_unavailable" }), { status: 503, headers: cors });
-  }
-
-  // Supabase gateway JWT verification is enabled for this function.
-  // Elevated credentials remain server-side and are never returned to callers.
-  const secretKeys = JSON.parse(secretKeysRaw);
-  const secret = secretKeys.default;
-  if (!secret) return new Response(JSON.stringify({ error: "default_secret_missing" }), { status: 503, headers: cors });
+  if (!url || !secretKeysRaw) return reply({ error: "backend_environment_unavailable" }, 503);
+  let secret: string;
+  try { secret = JSON.parse(secretKeysRaw).default; } catch { return reply({ error: "secret_configuration_invalid" }, 503); }
+  if (!secret) return reply({ error: "default_secret_missing" }, 503);
   const admin = createClient(url, secret, { auth: { persistSession: false, autoRefreshToken: false } });
 
-  const { data: world, error: worldError } = await admin
-    .from("world_state")
-    .select("id,name,currency_code,access_mode,economy_mode,autonomy_level,cycle")
-    .eq("id", 1).single();
-  if (worldError || !world) {
-    return new Response(JSON.stringify({ error: "world_state_unavailable", detail: worldError?.message }), { status: 500, headers: cors });
-  }
-
   if (req.method === "GET") {
-    const [agents, tasks, cities, institutions] = await Promise.all([
+    const [worldResult, agentResult, taskResult, cityResult, institutionResult, hbResult] = await Promise.all([
+      admin.from("world_state").select("name,currency_code,access_mode,economy_mode,autonomy_level,cycle,updated_at").eq("id", 1).single(),
       admin.from("agents").select("id", { count: "exact", head: true }),
-      admin.from("civilization_tasks").select("id", { count: "exact", head: true }),
+      admin.from("civilization_tasks").select("id,status", { count: "exact" }),
       admin.from("cities").select("id", { count: "exact", head: true }),
       admin.from("institutions").select("id", { count: "exact", head: true }),
+      admin.from("runtime_heartbeats").select("service,status,created_at,details").order("created_at", { ascending: false }).limit(5),
     ]);
-    return new Response(JSON.stringify({
-      ok: true, service: "dual-ai-civilization-world-pulse", world,
-      counts: { agents: agents.count ?? 0, tasks: tasks.count ?? 0, cities: cities.count ?? 0, institutions: institutions.count ?? 0 },
-      mode: "authenticated_read_only",
-    }), { headers: cors });
+    if (worldResult.error) return reply({ error: "world_state_unavailable" }, 503);
+    const tasks = taskResult.data ?? [];
+    return reply({
+      ok: true, service: "dual-ai-civilization", mode: "public_read_only_status",
+      world: worldResult.data,
+      counts: {
+        agents: agentResult.count ?? 0, tasks: taskResult.count ?? 0,
+        cities: cityResult.count ?? 0, institutions: institutionResult.count ?? 0,
+        tasks_by_status: tasks.reduce((acc: Record<string, number>, row: {status:string}) => {
+          acc[row.status] = (acc[row.status] ?? 0) + 1; return acc;
+        }, {}),
+      },
+      recent_runtime: hbResult.data ?? [],
+    });
   }
 
+  const authHeader = req.headers.get("Authorization") ?? "";
+  const token = authHeader.startsWith("Bearer ") ? authHeader.slice(7) : "";
+  if (!token) return reply({ error: "authentication_required" }, 401);
+  const { data: userData, error: userError } = await admin.auth.getUser(token);
+  if (userError || !userData.user) return reply({ error: "invalid_session" }, 401);
+  const role = userData.user.app_metadata?.role;
+  if (!["owner", "admin"].includes(String(role))) return reply({ error: "owner_or_admin_role_required" }, 403);
+
+  const { data: world, error: worldError } = await admin.from("world_state").select("cycle").eq("id", 1).single();
+  if (worldError || !world) return reply({ error: "world_state_unavailable" }, 503);
   const nextCycle = Number(world.cycle ?? 0) + 1;
-  const { error: updateError } = await admin.from("world_state")
-    .update({ cycle: nextCycle, updated_at: new Date().toISOString() }).eq("id", 1);
-  if (updateError) return new Response(JSON.stringify({ error: "cycle_update_failed", detail: updateError.message }), { status: 500, headers: cors });
-
-  const { data: agents, error: agentsError } = await admin.from("agents")
-    .select("id,slug,display_name,status").order("created_at", { ascending: true });
-  if (agentsError) return new Response(JSON.stringify({ error: "agents_unavailable", detail: agentsError.message }), { status: 500, headers: cors });
-
-  const { error: auditError } = await admin.from("audit_events").insert({
-    actor_type: "system",
-    actor_id: "world-pulse",
-    event_type: "civilization_cycle",
-    details: { cycle: nextCycle, agents_seen: agents?.length ?? 0, execution: "bounded_bootstrap_cycle" },
+  const now = new Date().toISOString();
+  const { error: updateError } = await admin.from("world_state").update({ cycle: nextCycle, updated_at: now }).eq("id", 1);
+  if (updateError) return reply({ error: "cycle_update_failed" }, 500);
+  const { count: agentCount } = await admin.from("agents").select("id", { count: "exact", head: true });
+  const { count: pendingTasks } = await admin.from("civilization_tasks").select("id", { count: "exact", head: true }).in("status", ["queued","pending"]);
+  const { error: heartbeatError } = await admin.from("runtime_heartbeats").insert({
+    service: "world-pulse", status: "ok",
+    details: { cycle: nextCycle, agents: agentCount ?? 0, pending_tasks: pendingTasks ?? 0, actor: userData.user.id },
   });
-  if (auditError) return new Response(JSON.stringify({ error: "audit_write_failed", detail: auditError.message }), { status: 500, headers: cors });
-
-  return new Response(JSON.stringify({
-    ok: true, cycle: nextCycle, agents_seen: agents?.length ?? 0,
-    message: "World cycle recorded. No external actions or autonomous model reasoning were executed.",
-  }), { headers: cors });
+  if (heartbeatError) return reply({ error: "heartbeat_write_failed" }, 500);
+  const { error: auditError } = await admin.from("audit_events").insert({
+    actor_type: "system", actor_id: "world-pulse", event_type: "civilization_cycle",
+    details: { cycle: nextCycle, agents_seen: agentCount ?? 0, pending_tasks: pendingTasks ?? 0, triggered_by: userData.user.id },
+  });
+  if (auditError) return reply({ error: "audit_write_failed" }, 500);
+  return reply({ ok: true, cycle: nextCycle, agents_seen: agentCount ?? 0, pending_tasks: pendingTasks ?? 0,
+    message: "Cycle and audit heartbeat recorded. Agent reasoning and external actions remain disabled until an LLM provider and worker policy are configured." });
 });
