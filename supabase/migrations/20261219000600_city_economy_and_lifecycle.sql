@@ -66,3 +66,16 @@ revoke all on function public.advance_institution_stage(uuid,text) from public,a
 grant execute on function public.city_post_ledger(uuid,uuid,numeric,text,text,uuid) to service_role;
 grant execute on function public.advance_city_asset(uuid,text) to service_role;
 grant execute on function public.advance_institution_stage(uuid,text) to service_role;
+
+-- Supporting foreign-key indexes
+create index if not exists idx_agent_positions_task on public.agent_positions(task_id);
+create index if not exists idx_mesh_meetings_channel on public.mesh_meetings(channel_id);
+create index if not exists idx_mesh_meetings_task on public.mesh_meetings(related_task_id);
+create index if not exists idx_economic_ledger_debit on public.economic_ledger(debit_account);
+create index if not exists idx_economic_ledger_credit on public.economic_ledger(credit_account);
+create index if not exists idx_economic_ledger_task on public.economic_ledger(task_id);
+create index if not exists idx_city_assets_owner on public.city_assets(owner_agent_id);
+create index if not exists idx_city_assets_task on public.city_assets(founded_for_task_id);
+create index if not exists idx_spawn_events_parent on public.spawn_events(parent_agent_id);
+create index if not exists idx_spawn_events_child on public.spawn_events(child_agent_id);
+create index if not exists idx_tech_radar_source on public.tech_radar_findings(source_id);
